@@ -1,5 +1,94 @@
 import { useState, useEffect } from "react";
 import { getTransactions, addTransaction, pingBackend } from "./api";
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+
+function SavingsPet() {
+  const [savings, setSavings] = useState(() => {
+    const saved = localStorage.getItem("savings");
+    return saved ? Number(saved) : 0;
+  });
+
+  const [petMood, setPetMood] = useState("😐");
+  const [showReward, setShowReward] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem("savings", savings);
+
+    if (savings >= 1000) setPetMood("😄");
+    else if (savings >= 500) setPetMood("🙂");
+    else if (savings >= 100) setPetMood("😕");
+    else setPetMood("😢");
+
+    if (savings === 100 || savings === 500 || savings === 1000) {
+      setShowReward(true);
+      const timer = setTimeout(() => setShowReward(false), 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [savings]);
+
+  const petVariants = {
+    initial: { y: 0 },
+    animate: { y: [-10, 10, -5, 5, 0] },
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-pink-100 via-purple-100 to-blue-100 flex flex-col items-center justify-center p-4 font-poppins">
+      <h1 className="text-4xl font-bold mb-6 text-purple-700">💰 Savings Tracker & Pet</h1>
+<div className="bg-white rounded-3xl shadow-2xl p-8 w-full max-w-md">
+        <div className="text-center mb-6 relative">
+          <p className="text-2xl mb-2 text-purple-600 font-semibold">Your Pet:</p>
+
+          <AnimatePresence>
+            {showReward && (
+              <motion.div
+                className="absolute top-0 left-1/2 transform -translate-x-1/2 text-3xl"
+                initial={{ opacity: 0, scale: 0 }}
+                animate={{ opacity: 1, scale: 1.5 }}
+                exit={{ opacity: 0, scale: 0 }}
+              >
+                🎉 Milestone! 🎉
+              </motion.div>
+            )}
+          </AnimatePresence>
+          <motion.div
+            key={petMood}
+            variants={petVariants}
+            initial="initial"
+            animate="animate"
+            className="text-6xl"
+          >
+            {petMood}
+          </motion.div>
+        </div>
+
+        <div className="mb-6">
+          <label className="block text-lg font-medium mb-2 text-purple-500">Add Savings</label>
+          <input
+            type="number"
+            value={savings}
+            onChange={(e) => setSavings(Number(e.target.value))}
+            className="w-full p-3 rounded-xl border border-pink-300 focus:outline-none focus:ring-2 focus:ring-purple-300 bg-pink-50 text-purple-700 placeholder-purple-400"
+            placeholder="Enter amount"
+          />
+        </div>
+
+        <div className="text-center">
+          <p className="text-purple-600 font-semibold text-lg">
+            Total Savings: <span className="font-bold text-pink-500">${savings}</span>
+          </p>
+        </div>
+
+<button
+          onClick={() => setSavings(0)}
+          className="mt-6 w-full bg-pink-300 text-white py-3 rounded-xl hover:bg-pink-400 transition-colors shadow-md font-semibold"
+        >
+          Reset Savings
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function App() {
   const [transactions, setTransactions] = useState([]);
